@@ -1,0 +1,11 @@
+:root { font-family: Inter, system-ui, Arial, sans-serif; color: #1f2937; background: #f5f7fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.container { max-width: 920px; margin: 2rem auto; padding: 0 1rem; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1rem; margin: 1rem 0; display: grid; gap: .5rem; }
+.row { display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+input, textarea, button { font: inherit; padding: .55rem .7rem; border-radius: 8px; border: 1px solid #d1d5db; }
+button { background: #2563eb; color: #fff; border: none; cursor: pointer; }
+.appt { list-style: none; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e5e7eb; border-radius: 8px; padding: .75rem; margin: .5rem 0; }
+.hint { color: #6b7280; font-size: .9rem; }
+.message { background: #ecfeff; border: 1px solid #a5f3fc; padding: .7rem; border-radius: 8px; }

@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+  CLINIC_MANAGER
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model Clinic {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users         User[]
+  appointments  Appointment[]
+  patientRecords PatientRecord[]
+  doctorAvailabilities DoctorAvailability[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  role         Role
+  clinicId     String?
+  clinic       Clinic?  @relation(fields: [clinicId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  doctorAvailabilities DoctorAvailability[] @relation("DoctorAvailabilities")
+  appointmentsAsDoctor Appointment[]        @relation("DoctorAppointments")
+  appointmentsAsPatient Appointment[]       @relation("PatientAppointments")
+  auditLogs            AuditLog[]
+}
+
+model DoctorAvailability {
+  id        String   @id @default(cuid())
+  doctorId  String
+  doctor    User     @relation("DoctorAvailabilities", fields: [doctorId], references: [id], onDelete: Cascade)
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  weekday   Int
+  startMin  Int
+  endMin    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([doctorId, clinicId])
+}
+
+model Appointment {
+  id              String             @id @default(cuid())
+  clinicId        String
+  clinic          Clinic             @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctorId        String
+  doctor          User               @relation("DoctorAppointments", fields: [doctorId], references: [id], onDelete: Cascade)
+  patientId       String
+  patient         User               @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Cascade)
+  startsAt        DateTime
+  endsAt          DateTime
+  status          AppointmentStatus  @default(PENDING)
+  notes           String?
+  dailyRoomName   String?
+  dailyRoomUrl    String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([clinicId, startsAt])
+  @@index([doctorId, startsAt])
+  @@index([patientId])
+}
+
+/// Encrypted payload at rest (AES-256-GCM); plaintext only in app memory when authorized
+model PatientRecord {
+  id          String   @id @default(cuid())
+  clinicId    String
+  clinic      Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patientId   String
+  title       String
+  ciphertext  String
+  iv          String
+  authTag     String
+  contentType String   @default("application/json")
+  s3Key       String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([clinicId, patientId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  meta      String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

@@ -1,0 +1,7 @@
+Healthcare Telemedicine Booking & Records Platform   ★ 2024-2025
+▪	Built a HIPAA-aligned telemedicine platform handling doctor availability calendars, appointment booking, teleconsultation scheduling, and encrypted patient record storage.
+▪	Integrated a third-party video conferencing API (Daily.co) for in-browser teleconsultation sessions, managed through Laravel event dispatching and webhook listeners.
+▪	Implemented role-based access (Patient / Doctor / Admin / Clinic Manager) with Spatie Permissions, enforcing data isolation so each clinic only accesses its own patient data.
+▪	Offloaded all appointment reminders, follow-up emails, and prescription PDF generation to async Laravel queues backed by Redis, preventing any UI blocking during peak booking hours.
+▪	Deployed on Docker with a CI/CD pipeline (GitHub Actions), with all patient files stored on AWS S3 using server-side encryption.
+Tech Stack: Laravel 10, PHP 8.1, MySQL, Redis, Laravel Queues, Spatie, AWS S3, Docker, GitHub Actions, DomPDF
